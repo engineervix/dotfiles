@@ -58,7 +58,7 @@ hl.window_rule({
 -- hl.window_rule({ name = "workspace-thunar", match = { class = "^(thunar)$" }, workspace = "2" })
 hl.window_rule({
     name      = "workspace-slack",
-    match     = { class = "^(Slack)$" },
+    match     = { class = "^([Ss]lack)$" },
     workspace = "3",
 })
 -- hl.window_rule({ name = "workspace-spotify", match = { class = "^(Spotify)$" }, workspace = "3" })
