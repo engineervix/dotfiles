@@ -20,14 +20,30 @@ hl.on("hyprland.start", function()
     -- hl.exec_cmd("wl-paste -p --watch wl-copy") -- Sync primary selection to clipboard (copy on select)
 
     -- Workspace apps
-    hl.exec_cmd("google-chrome")
-    hl.exec_cmd("kitty")
+    hl.exec_cmd("google-chrome") -- ws 1, see the window rule in rules.lua
+    hl.exec_cmd("kitty", { workspace = "2 silent" })
+    hl.exec_cmd("slack") -- ws 4, see the window rule in rules.lua
     -- hl.exec_cmd("thunar")
-    hl.exec_cmd("slack")
     -- hl.exec_cmd("spotify")
 
     -- Set GTK Dark Mode
     hl.exec_cmd("gsettings set org.gnome.desktop.interface color-scheme \"prefer-dark\"")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface gtk-theme \"Adwaita-dark\"")
     hl.exec_cmd("gsettings set org.gnome.desktop.interface icon-theme \"Papirus-Dark\"")
+end)
+
+-- Workspace 4 layout: slack on the left, pavucontrol top right, easyeffects
+-- bottom right. Each window opens the next one, so dwindle splits in this order
+-- (slack full, then right half, then that half's lower part). Launch-time rules
+-- (not class rules) so a later pavucontrol, e.g. from the waybar click, goes
+-- where you are. Each step runs once.
+local ws4_next = {
+    slack                          = { "pavucontrol" },
+    ["org.pulseaudio.pavucontrol"] = { "easyeffects" },
+}
+hl.on("window.open", function(w)
+    local step = ws4_next[w.class]
+    if not step then return end
+    ws4_next[w.class] = nil
+    hl.exec_cmd(step[1], { workspace = "4 silent" })
 end)
