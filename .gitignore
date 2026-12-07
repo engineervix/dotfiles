@@ -46,3 +46,5 @@ Temporary Items
 ## iCloud generated files
 *.icloud
 
+# kitty resize mode saves its settings here
+.config/kitty/resize-window.json*
