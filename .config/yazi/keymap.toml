@@ -9,4 +9,11 @@ prepend_keymap = [
 	# shell, not this subprocess) — so it must be passed explicitly.
 	{ on = "'",  run = "shell 'kitty @ launch --location=hsplit --cwd \"$(pwd)\"' --orphan", desc = "Open cwd in a new kitty hsplit" },
 	{ on = "\\", run = "shell 'kitty @ launch --location=vsplit --cwd \"$(pwd)\"' --orphan", desc = "Open cwd in a new kitty vsplit" },
+
+	# Copy with $HOME shown as ~ (see plugins/tilde-copy.yazi).
+	# "escape --visual" first, like the built-in copy, so a visual range counts as selected.
+	{ on = [ "c", "c" ], run = [ "escape --visual", "plugin tilde-copy -- path" ],             desc = "Copy file path (~)" },
+	{ on = [ "c", "d" ], run = [ "escape --visual", "plugin tilde-copy -- dirpath" ],          desc = "Copy directory path (~)" },
+	{ on = [ "c", "f" ], run = [ "escape --visual", "plugin tilde-copy -- filename" ],         desc = "Copy filename" },
+	{ on = [ "c", "n" ], run = [ "escape --visual", "plugin tilde-copy -- name_without_ext" ], desc = "Copy filename without extension" },
 ]
