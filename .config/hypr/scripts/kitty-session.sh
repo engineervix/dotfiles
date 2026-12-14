@@ -13,7 +13,8 @@
 #   2. find live kitty processes: skip the quick access panel, skip dead sockets
 #   3. session already open in one of them -> ask that process to go to it
 #      (kitty can't always raise the window, see misc:focus_on_activate)
-#   4. else open it in the first normal kitty; if there is none, start one
+#   4. else open it in the first normal kitty; if there is none, start one and
+#      close the empty window that new kitty opens (it would be left over)
 #
 # Session files must start with new_os_window, so goto_session gives them their
 # own OS window. The window class and workspace come from the session file and
@@ -104,6 +105,7 @@ done < <(live_kittys)
 sock=${open_in:-$target}
 
 # no normal kitty at all: start one
+stray=""
 if [[ -z $sock ]]; then
     sock=$host_sock
     if [[ -n "${KITTY_SESSION_DRY_RUN:-}" ]]; then
@@ -120,6 +122,8 @@ if [[ -z $sock ]]; then
             sleep 0.1
         done
         [[ -n $ready ]] || { say "Could not reach a kitty"; exit 1; }
+        # the new kitty opens an empty window of its own; remember it, close it below
+        stray=$(kitten @ --to "unix:$host_sock" ls | jq -r '.[0].tabs[0].windows[0].id // empty')
     fi
 fi
 
@@ -128,4 +132,19 @@ if [[ -n "${KITTY_SESSION_DRY_RUN:-}" ]]; then
     exit 0
 fi
 [[ -z $open_in ]] || say "$name is already open"
-exec kitten @ --to "unix:$sock" action goto_session "$file"
+kitten @ --to "unix:$sock" action goto_session "$file"
+[[ -n $stray ]] || exit 0
+
+# Freshly started host: close its empty window once the session window exists.
+# Closing it earlier, or when the session never opened, would end the kitty.
+opened=""
+for _ in $(seq 50); do
+    kitten @ --to "unix:$sock" ls 2> /dev/null |
+        jq -e --arg n "$name" 'any(.[].tabs[].windows[]; .session_name == $n)' > /dev/null && { opened=1; break; }
+    sleep 0.1
+done
+if [[ -n $opened ]]; then
+    kitten @ --to "unix:$sock" close-window --match "id:$stray"
+else
+    say "$name did not open"
+fi
