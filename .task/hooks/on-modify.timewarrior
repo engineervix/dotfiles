@@ -29,6 +29,7 @@
 import json
 import subprocess
 import sys
+import time
 
 # Hook should extract all the following for use as Timewarrior tags:
 #   UUID
@@ -70,31 +71,60 @@ def extract_annotation_from(json_obj):
     return json_obj['annotations'][0]['description']
 
 
+# Local change: track started tasks in parallel. Timewarrior has one open
+# interval, and `timew start` closes it, so the stock hook stopped tracking
+# the first task when a second one started. Here every start, stop or
+# change to an active task's tags sets the open interval to the union of
+# the tags of all tasks still active.
+def other_active_task_tags(uuid):
+    # The task being modified is still in its old state in the database while
+    # the hook runs, so leave it out. rc.hooks=0 stops this call running hooks
+    # again. On any failure, track only the task being modified.
+    try:
+        out = subprocess.run(['task', 'rc.hooks=0', 'rc.verbose=nothing',
+                              '+ACTIVE', 'export'],
+                             capture_output=True, text=True)
+        tasks = json.loads(out.stdout or '[]')
+    except (OSError, ValueError):
+        return set()
+    tags = set()
+    for task in tasks:
+        if task['uuid'] != uuid:
+            tags.update(extract_tags_from(task))
+    return tags
+
+
+def track_active_tasks(new):
+    tags = other_active_task_tags(new['uuid'])
+    if 'start' in new and 'end' not in new:
+        tags.update(extract_tags_from(new))
+    if tags:
+        # A no-op when the open interval already has exactly these tags.
+        subprocess.call(['timew', 'start'] + sorted(tags) + [':yes'])
+    elif subprocess.run(['timew', 'get', 'dom.active'],
+                        capture_output=True, text=True).stdout.strip() == '1':
+        # `task 1 2 stop` runs this hook once per task. When the second call
+        # lands in the same second as the first one's `timew start`, timew
+        # refuses to end the interval it just opened, so wait and retry once.
+        # The first try is silent; the retry shows timew's output.
+        if subprocess.run(['timew', 'stop', ':yes'],
+                          capture_output=True).returncode != 0:
+            time.sleep(1)
+            subprocess.call(['timew', 'stop', ':yes'])
+
+
 def main(old, new):
 
-    start_or_stop = ''
+    started = 'start' in new and 'start' not in old
+    stopped = ('start' not in new or 'end' in new) and 'start' in old
+    retagged = ('start' in new and 'start' in old
+                and extract_tags_from(old) != extract_tags_from(new))
 
-    # Started task.
-    if 'start' in new and 'start' not in old:
-        start_or_stop = 'start'
-
-    # Stopped task.
-    elif ('start' not in new or 'end' in new) and 'start' in old:
-        start_or_stop = 'stop'
-
-    if start_or_stop:
-        tags = extract_tags_from(new)
-
-        subprocess.call(['timew', start_or_stop] + tags + [':yes'])
+    if started or stopped or retagged:
+        track_active_tasks(new)
 
     # Modifications to task other than start/stop
-    elif 'start' in new and 'start' in old:
-        old_tags = extract_tags_from(old)
-        new_tags = extract_tags_from(new)
-
-        if old_tags != new_tags:
-            subprocess.call(['timew', 'untag', '@1'] + old_tags + [':yes'])
-            subprocess.call(['timew', 'tag', '@1'] + new_tags + [':yes'])
+    if 'start' in new and 'start' in old and not stopped:
 
         old_annotation = extract_annotation_from(old)
         new_annotation = extract_annotation_from(new)
