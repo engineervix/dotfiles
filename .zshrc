@@ -472,6 +472,9 @@ eval "$(zoxide init zsh)"
 # =============== direnv ===============
 eval "$(direnv hook zsh)"
 
+# =============== https://github.com/max-sixty/worktrunk ===============
+if command -v wt >/dev/null 2>&1; then eval "$(command wt config shell init zsh)"; fi
+
 # =============== Prefill prompt ===============
 # Kitty session files can't type into a window. A session launches `zsh` with
 # PREFILL=<cmd> and this puts <cmd> on the first prompt without running it.
