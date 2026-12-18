@@ -1,0 +1,35 @@
+# Worktrunk user config. Linked to ~/.config/worktrunk by install.sh.
+# Per-project hooks belong in the
+# project's own .config/wt.toml. approvals.toml (machine-local state) is gitignored.
+
+# Central, outside the repos. The repo prefix on the folder name keeps docker
+# compose project names (derived from the directory name) distinct across repos.
+worktree-path = "~/.worktrees/{{ repo }}/{{ repo }}-{{ branch | sanitize }}"
+
+# Carry local, gitignored files into every new worktree. Only files that are
+# both gitignored and listed here are copied; tracked files come from the checkout.
+[step.copy-ignored]
+include = [".envrc", ".env", ".agents/"]
+
+# pre-start blocks, and `-x` (the kitty tab) runs after it, so the files are in
+# place before the tab opens. Ordered [[...]] blocks: keys inside one table would
+# run concurrently, and the allow step must wait for the copy.
+[[pre-start]]
+copy = "wt step copy-ignored"
+
+# Allow the copied .envrc only if the main checkout's is already allowed
+# (`Found RC allowed 0`). An unreviewed or edited-since-allowed .envrc stays
+# blocked until allowed by hand in the main checkout. Never fails the switch.
+[[pre-start]]
+direnv = "[ -f .envrc ] && (cd {{ primary_worktree_path }} && direnv status | grep -q 'Found RC allowed 0') && direnv allow || true"
+
+# Close the worktree's kitty tab when the worktree is removed.
+# Tab titles are `repo(branch)`, see ~/.config/kitty/wt-tab.sh.
+# The match writes the parens as \x28 and \x29 (regex hex escapes). Kitty's match
+# lexer takes raw ( and ) as boolean operators even inside [...], and strips the
+# backslash from \( so it becomes a regex group. Tested: only \x28 \x29 work.
+# post-remove, not pre-remove: removing from inside that tab must not close the
+# tab that holds `wt`.
+# TOML literal string (''' ... '''), so the backslashes need no escaping.
+[post-remove]
+kitty-tab = '''kitten @ close-tab --ignore-no-match --match 'title:^{{ repo }}\x28{{ branch | sanitize }}\x29$' '''

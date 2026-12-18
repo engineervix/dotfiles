@@ -48,3 +48,6 @@ Temporary Items
 
 # kitty resize mode saves its settings here
 .config/kitty/resize-window.json*
+
+# worktrunk saves approved project hook commands here (machine-local state)
+.config/worktrunk/approvals.toml
