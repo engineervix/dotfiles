@@ -142,6 +142,7 @@ source <(carapace _carapace)
 # General
 open() { xdg-open "$@" &>/dev/null & disown }
 alias v='nvim'
+alias nbd='nvim +NbDaily' # today's nb daily log, under a new timestamp heading
 alias ls='eza --icons=auto'
 alias ll='eza -la --icons --git'
 alias la='eza -lah --icons --git'

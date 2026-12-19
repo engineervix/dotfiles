@@ -48,6 +48,12 @@ hl.window_rule({
     float  = true,
     center = true,
 })
+hl.window_rule({
+    name   = "float-center-nb-daily",
+    match  = { class = "^(nb-daily)$" }, -- SUPER+N, keybindings.lua
+    float  = true,
+    center = true,
+})
 
 -- Window-to-workspace assignments
 hl.window_rule({
