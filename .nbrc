@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+###############################################################################
+# .nbrc
+#
+# Configuration file for `nb`, a command line note-taking, bookmarking,
+# and knowledge base application with encryption, search, Git-backed syncing,
+# and more in a single portable script.
+#
+# Edit this file manually or manage settings using the `nb settings`
+# subcommand. Configuration options are set as environment variables, eg:
+#   export NB_ENCRYPTION_TOOL=gpg
+#
+# https://github.com/xwmx/nb
+#
+# dotfiles: ~/.nbrc links here. Edit this file by hand: `nb set` rewrites it
+# with `sed -i`, which replaces the link with a plain file.
+###############################################################################
+export NB_DAILY_TIMESTAMP_FORMAT="+%H:%M %Z"
+
+# Keep daily logs in <notebook>:daily/ (needs the patched plugin from engineervix/nb, branch daily-folder)
+export NB_DAILY_FOLDER="daily"

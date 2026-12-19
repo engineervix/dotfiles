@@ -69,6 +69,7 @@ mkdir -p "$HOME/.config"
 
 link "${DOTFILES_DIR}/.zshrc"               "$HOME/.zshrc"
 link "${DOTFILES_DIR}/.zshrc.local"         "$HOME/.zshrc.local"
+link "${DOTFILES_DIR}/.nbrc"                "$HOME/.nbrc"
 link "${DOTFILES_DIR}/.config/dunst"        "$HOME/.config/dunst"
 link "${DOTFILES_DIR}/.config/hypr"         "$HOME/.config/hypr"
 link "${DOTFILES_DIR}/.config/imv"          "$HOME/.config/imv"
