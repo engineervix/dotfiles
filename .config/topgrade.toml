@@ -20,7 +20,6 @@ only = [
   "uv",                    # uv self update (not for brew) + uv tools + uv Pythons
   "pipx",
   "pyenv",                 # Linux: needs the pyenv-update plugin; skips on a Homebrew pyenv
-  "vite_plus",             # vp itself + vp global packages
   "github_cli_extensions",
   "claude_code",
   "claude_code_plugins",
@@ -50,3 +49,7 @@ locked = true
 "pandoc-crossref" = "[ \"$(uname -s)\" = Linux ] || exit 0; ~/dotfiles/scripts/update-pandoc-crossref.sh"
 # macOS: Homebrew's ruby is keg-only, so the gem step would hit the system ruby
 "gitlab-triage" = "command -v brew >/dev/null && [ -x \"$(brew --prefix ruby)/bin/gem\" ] || exit 0; \"$(brew --prefix ruby)\"/bin/gem update gitlab-triage -n ~/.local/bin"
+# vp upgrade is Linux only: on macOS the Homebrew tap owns vp and refuses it
+# (brew_formula upgrades it). Replaces topgrade's vite_plus step, which runs
+# vp upgrade everywhere.
+"vite-plus" = "command -v vp >/dev/null || exit 0; if [ \"$(uname -s)\" = Linux ]; then vp upgrade || exit 1; fi; vp update --global"
