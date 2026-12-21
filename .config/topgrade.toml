@@ -1,0 +1,38 @@
+# topgrade: updates everything outside zypper.
+# zypper dup is manually executed separately, so the system step is left out.
+# Steps are listed explicitly; see `topgrade --help` for names.
+
+[misc]
+cleanup = true
+only = [
+  "rustup",
+  "cargo",                 # needs cargo-update: https://github.com/nabijaczleweli/cargo-update
+  "go",                    # needs gup: https://github.com/nao1215/gup
+  "uv",                    # uv self update + uv tools
+  "pipx",
+  "pyenv",                 # needs the pyenv-update plugin
+  "vite_plus",             # vp itself + vp global packages
+  "github_cli_extensions",
+  "claude_code",
+  "claude_code_plugins",
+  "pi",
+  "git_repos",
+  "custom_commands",
+]
+
+[git]
+# The predefined list resolves ~/.zshrc through its symlink and would pull
+# this repo. Pull only these.
+pull_predefined = false
+repos = ["~/.zsh/*/", "~/.rbenv", "~/.rbenv/plugins/ruby-build"]
+
+[cargo]
+locked = true
+
+[commands]
+# topgrade's gem and rubygems steps need ~/.gem, which rbenv doesn't use
+"gems" = "gem update --system && gem update"
+# go.mod has replace directives, so go install (and gup) can't build it
+"bv" = "bv --update --yes"
+# each release targets one pandoc version; the script picks the one for ours
+"pandoc-crossref" = "~/dotfiles/scripts/update-pandoc-crossref.sh"

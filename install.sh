@@ -90,6 +90,7 @@ link "${DOTFILES_DIR}/.config/glow"        "$HOME/.config/glow"
 link "${DOTFILES_DIR}/.config/forgit"      "$HOME/.config/forgit"
 link "${DOTFILES_DIR}/.config/traefik"     "$HOME/.config/traefik"
 link "${DOTFILES_DIR}/.config/worktrunk"   "$HOME/.config/worktrunk"
+link "${DOTFILES_DIR}/.config/topgrade.toml" "$HOME/.config/topgrade.toml"
 
 # File, not directory: lazygit may write other files next to its config.
 mkdir -p "$HOME/.config/lazygit"
