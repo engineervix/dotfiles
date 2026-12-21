@@ -1,0 +1,7 @@
+# https://github.com/jesseduffield/lazygit/blob/master/docs/Config.md
+# lazygit does not read git's core.pager, so its diffs are plain without this.
+# delta still reads the [delta] section of ~/.gitconfig (dark, side-by-side).
+git:
+  diffRenderers:
+    - colorArg: always
+      command: delta --paging=never

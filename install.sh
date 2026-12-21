@@ -91,6 +91,10 @@ link "${DOTFILES_DIR}/.config/forgit"      "$HOME/.config/forgit"
 link "${DOTFILES_DIR}/.config/traefik"     "$HOME/.config/traefik"
 link "${DOTFILES_DIR}/.config/worktrunk"   "$HOME/.config/worktrunk"
 
+# File, not directory: lazygit may write other files next to its config.
+mkdir -p "$HOME/.config/lazygit"
+link "${DOTFILES_DIR}/.config/lazygit/config.yml" "$HOME/.config/lazygit/config.yml"
+
 mkdir -p "$HOME/.config/systemd/user"
 link "${DOTFILES_DIR}/.config/systemd/user/swayosd-server.service" "$HOME/.config/systemd/user/swayosd-server.service"
 link "${DOTFILES_DIR}/.config/systemd/user/traefik.service"        "$HOME/.config/systemd/user/traefik.service"
