@@ -501,4 +501,4 @@ typing() {
 
 # =============== viteplus ===============
 # Vite+ bin (https://viteplus.dev)
-. "/home/victor/.config/vite-plus/env"
+. "$HOME/.config/vite-plus/env"
