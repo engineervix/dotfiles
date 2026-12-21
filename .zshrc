@@ -38,6 +38,7 @@ history() {
 }
 
 # =============== Paths ===============
+typeset -U PATH path  # no duplicate entries (/etc/profile already adds ~/bin, ~/.local/bin)
 export PATH="$HOME/bin:$HOME/.local/bin:$PATH"
 export PATH="$PATH:/usr/sbin"
 
